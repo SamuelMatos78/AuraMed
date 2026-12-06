@@ -44,7 +44,7 @@ public class ConsultaApiController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ConsultaResponse> agendar(@RequestBody ConsultaRequest dados) {
         if (dados == null) throw new IllegalArgumentException("Dados da consulta são obrigatórios");
-        Consulta salva = consultas.agendar(dados.pacienteId(), dados.profissionalId(), dados.dataHora(), dados.motivo());
+        Consulta salva = consultas.agendar(dados.pacienteId(), dados.profissionalId(), dados.dataHora(), dados.motivo(), dados.prioridade());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
             .buildAndExpand(salva.getId()).toUri();
         return ResponseEntity.created(location).body(ConsultaResponse.from(salva));

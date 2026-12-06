@@ -20,6 +20,11 @@ public class ConsultaService {
 
     @Transactional
     public Consulta agendar(Long pacienteId, Long profissionalId, LocalDateTime dataHora, String motivo) {
+        return agendar(pacienteId, profissionalId, dataHora, motivo, null);
+    }
+
+    @Transactional
+    public Consulta agendar(Long pacienteId, Long profissionalId, LocalDateTime dataHora, String motivo, Prioridade prioridade) {
         if (dataHora == null) throw new IllegalArgumentException("Data e horário são obrigatórios");
         String motivoValidado = Validacao.obrigatorio(motivo, "Motivo");
         if (motivoValidado.length() > 500) throw new IllegalArgumentException("Motivo deve ter no máximo 500 caracteres");
@@ -36,7 +41,9 @@ public class ConsultaService {
                     StatusConsulta.REALIZADA));
         if (horarioOcupado)
             throw new IllegalStateException("Profissional já tem consulta agendada nesse horário");
-        return repository.save(new Consulta(paciente, profissional, dataHora, motivoValidado));
+        Consulta consulta = new Consulta(paciente, profissional, dataHora, motivoValidado);
+        consulta.definirPrioridade(prioridade);
+        return repository.save(consulta);
     }
 
     @Transactional

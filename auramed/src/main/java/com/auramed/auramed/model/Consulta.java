@@ -26,6 +26,9 @@ public class Consulta {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatusConsulta status = StatusConsulta.AGENDADA;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Prioridade prioridade;
 
     protected Consulta() {}
     public Consulta(Paciente paciente, ProfissionalSaude profissional, LocalDateTime dataHora, String motivo) {
@@ -53,6 +56,8 @@ public class Consulta {
             throw new IllegalStateException("Transição de " + atual + " para " + destino + " não permitida");
         this.status = destino;
     }
+    public Prioridade getPrioridade() { return prioridade == null ? Prioridade.NORMAL : prioridade; }
+    public void definirPrioridade(Prioridade prioridade) { this.prioridade = prioridade == null ? Prioridade.NORMAL : prioridade; }
     @Deprecated(forRemoval = false)
     public void setStatus(StatusConsulta proximoStatus) { alterarStatus(proximoStatus); }
 }
