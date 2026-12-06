@@ -2,6 +2,7 @@ package com.auramed.auramed.controller.api;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import com.auramed.auramed.model.Cirurgiao;
 import com.auramed.auramed.model.ClinicoGeral;
@@ -97,6 +98,15 @@ public final class ApiDtos {
                 internacao.getProfissional().getId(), internacao.getProfissional().getNome(),
                 internacao.getQuarto().getId(), internacao.getQuarto().getNumero(), internacao.getDataEntrada(),
                 internacao.getDataPrevistaAlta(), internacao.getDataAlta(), internacao.getObservacoes());
+        }
+    }
+
+    public record HistoricoResponse(PacienteResponse paciente, List<ConsultaResponse> consultas,
+                                    List<InternacaoResponse> internacoes) {
+        static HistoricoResponse from(com.auramed.auramed.model.HistoricoMedico h) {
+            return new HistoricoResponse(PacienteResponse.from(h.paciente()),
+                h.consultas().stream().map(ConsultaResponse::from).toList(),
+                h.internacoes().stream().map(InternacaoResponse::from).toList());
         }
     }
 
