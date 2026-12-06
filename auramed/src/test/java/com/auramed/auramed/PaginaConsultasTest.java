@@ -1,5 +1,6 @@
 package com.auramed.auramed;
 
+import com.auramed.auramed.model.Especialista;
 import com.auramed.auramed.model.Paciente;
 import com.auramed.auramed.model.ProfissionalSaude;
 import com.auramed.auramed.service.ConsultaService;
@@ -39,7 +40,7 @@ class PaginaConsultasTest {
     @Test
     void listaConsultasDoBancoEPopulaFormulario() throws Exception {
         Paciente ana = pacientes.cadastrar(new Paciente("Ana Souza", "12345678901", LocalDate.of(1990, 5, 10), "31999990000", "Rua A, 1", "ana@exemplo.com"));
-        ProfissionalSaude medica = profissionais.cadastrar(new ProfissionalSaude("Dra. Carla Reis", "CRM-MG 1234", "Cardiologia", "3133330000", "carla@exemplo.com"));
+        ProfissionalSaude medica = profissionais.cadastrar(new Especialista("Dra. Carla Reis", "CRM-MG 1234", "Cardiologia", "3133330000", "carla@exemplo.com"));
         consultas.agendar(ana.getId(), medica.getId(), LocalDateTime.now().plusDays(3).withHour(9).withMinute(0).withSecond(0).withNano(0), "Avaliação cardiológica");
 
         mvc.perform(get("/consultas").accept("text/html"))

@@ -1,5 +1,7 @@
 package com.auramed.auramed.service;
 
+import com.auramed.auramed.exception.AtendimentoIndisponivelException;
+import com.auramed.auramed.exception.QuartoSemVagasException;
 import com.auramed.auramed.model.*;
 import com.auramed.auramed.repository.*;
 import org.springframework.stereotype.Service;
@@ -31,13 +33,13 @@ public class InternacaoService {
         Paciente paciente = pacientes.buscarComBloqueio(Validacao.id(pacienteId, "Paciente"))
             .orElseThrow(() -> new NoSuchElementException("Paciente não encontrado"));
         if (repository.existsByPacienteIdAndDataAltaIsNull(pacienteId))
-            throw new IllegalStateException("Paciente já possui internação ativa");
+            throw new AtendimentoIndisponivelException("Paciente já possui internação ativa");
         ProfissionalSaude profissional = profissionais.findById(Validacao.id(profissionalId, "Profissional"))
             .orElseThrow(() -> new NoSuchElementException("Profissional não encontrado"));
         Quarto quarto = quartos.buscarComBloqueio(Validacao.id(quartoId, "Quarto"))
             .orElseThrow(() -> new NoSuchElementException("Quarto não encontrado"));
         long ocupacao = repository.countByQuartoIdAndDataAltaIsNull(quartoId);
-        if (ocupacao >= quarto.getCapacidadeMaxima()) throw new IllegalStateException("Quarto sem vagas");
+        if (ocupacao >= quarto.getCapacidadeMaxima()) throw new QuartoSemVagasException("Quarto sem vagas disponíveis");
         Internacao internacao = repository.save(new Internacao(paciente, profissional, quarto, entrada, previstaAlta, observacoes));
         quarto.setSituacao(ocupacao + 1 >= quarto.getCapacidadeMaxima() ? SituacaoQuarto.OCUPADO : SituacaoQuarto.DISPONIVEL);
         return internacao;

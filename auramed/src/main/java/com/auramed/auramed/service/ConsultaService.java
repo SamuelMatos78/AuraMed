@@ -1,5 +1,6 @@
 package com.auramed.auramed.service;
 
+import com.auramed.auramed.exception.AtendimentoIndisponivelException;
 import com.auramed.auramed.model.*;
 import com.auramed.auramed.repository.*;
 import org.springframework.stereotype.Service;
@@ -35,8 +36,10 @@ public class ConsultaService {
                 Set.of(StatusConsulta.CONFIRMADA, StatusConsulta.EM_ATENDIMENTO, StatusConsulta.CONCLUIDA,
                     StatusConsulta.REALIZADA));
         if (horarioOcupado)
-            throw new IllegalStateException("Profissional já tem consulta agendada nesse horário");
-        return repository.save(new Consulta(paciente, profissional, dataHora, motivoValidado));
+            throw new AtendimentoIndisponivelException("Profissional já tem consulta agendada nesse horário");
+        Consulta nova = new Consulta(paciente, profissional, dataHora, motivoValidado);
+        nova.validar();
+        return repository.save(nova);
     }
 
     @Transactional

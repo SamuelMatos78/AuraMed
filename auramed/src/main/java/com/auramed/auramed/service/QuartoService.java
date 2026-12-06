@@ -36,6 +36,7 @@ public class QuartoService {
         if (dados.getCapacidadeMaxima() < ocupacao) throw new IllegalStateException("Capacidade inferior à ocupação atual");
         atual.setNumero(dados.getNumero()); atual.setAndar(dados.getAndar());
         atual.setCapacidadeMaxima(dados.getCapacidadeMaxima());
+        atual.setTipo(dados.getTipo());
         atual.setSituacao(ocupacao >= dados.getCapacidadeMaxima() ? SituacaoQuarto.OCUPADO : SituacaoQuarto.DISPONIVEL);
         return atual;
     }

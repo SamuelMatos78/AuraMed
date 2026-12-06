@@ -3,13 +3,17 @@ package com.auramed.auramed.controller.api;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.auramed.auramed.model.Cirurgiao;
+import com.auramed.auramed.model.ClinicoGeral;
 import com.auramed.auramed.model.Consulta;
+import com.auramed.auramed.model.Especialista;
 import com.auramed.auramed.model.Internacao;
 import com.auramed.auramed.model.Paciente;
 import com.auramed.auramed.model.ProfissionalSaude;
 import com.auramed.auramed.model.Quarto;
 import com.auramed.auramed.model.SituacaoQuarto;
 import com.auramed.auramed.model.StatusConsulta;
+import com.auramed.auramed.model.TipoQuarto;
 
 public final class ApiDtos {
     private ApiDtos() {}
@@ -101,10 +105,18 @@ public final class ApiDtos {
         String registroProfissional,
         String especialidade,
         String telefone,
-        String email
+        String email,
+        String tipoProfissional,
+        String areaCirurgica
     ) {
         ProfissionalSaude toModel() {
-            return new ProfissionalSaude(nome, registroProfissional, especialidade, telefone, email);
+            String tipo = tipoProfissional == null ? "ESPECIALISTA" : tipoProfissional.trim().toUpperCase();
+            return switch (tipo) {
+                case "CLINICO_GERAL" -> new ClinicoGeral(nome, registroProfissional, especialidade, telefone, email);
+                case "CIRURGIAO" -> new Cirurgiao(nome, registroProfissional, especialidade, telefone, email, areaCirurgica);
+                case "ESPECIALISTA", "" -> new Especialista(nome, registroProfissional, especialidade, telefone, email);
+                default -> throw new IllegalArgumentException("Tipo de profissional inválido: " + tipoProfissional);
+            };
         }
     }
 
@@ -114,18 +126,22 @@ public final class ApiDtos {
         String registroProfissional,
         String especialidade,
         String telefone,
-        String email
+        String email,
+        String tipoProfissional,
+        String areaCirurgica
     ) {
         static ProfissionalResponse from(ProfissionalSaude profissional) {
+            String area = profissional instanceof Cirurgiao c ? c.getAreaCirurgica() : null;
             return new ProfissionalResponse(profissional.getId(), profissional.getNome(),
                 profissional.getRegistroProfissional(), profissional.getEspecialidade(),
-                profissional.getTelefone(), profissional.getEmail());
+                profissional.getTelefone(), profissional.getEmail(),
+                profissional.getTipoProfissional(), area);
         }
     }
 
-    public record QuartoRequest(String numero, Integer andar, Integer capacidadeMaxima) {
+    public record QuartoRequest(String numero, Integer andar, Integer capacidadeMaxima, TipoQuarto tipo) {
         Quarto toModel() {
-            return new Quarto(numero, andar, capacidadeMaxima);
+            return new Quarto(numero, andar, capacidadeMaxima, tipo);
         }
     }
 
@@ -135,11 +151,12 @@ public final class ApiDtos {
         Integer andar,
         Integer capacidadeMaxima,
         long vagasDisponiveis,
-        SituacaoQuarto situacao
+        SituacaoQuarto situacao,
+        TipoQuarto tipo
     ) {
         static QuartoResponse from(Quarto quarto, long vagasDisponiveis) {
             return new QuartoResponse(quarto.getId(), quarto.getNumero(), quarto.getAndar(),
-                quarto.getCapacidadeMaxima(), vagasDisponiveis, quarto.getSituacao());
+                quarto.getCapacidadeMaxima(), vagasDisponiveis, quarto.getSituacao(), quarto.getTipo());
         }
     }
 
