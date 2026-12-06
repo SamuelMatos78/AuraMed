@@ -11,7 +11,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 MODEL = RAIZ / "auramed/src/main/java/com/auramed/auramed/model"
-ALVO = RAIZ / "docs/Diagrama_Classes_AuraMed.md"
+ALVO = RAIZ / "docs/modelagem/classes.md"
 INICIO, FIM = "<!-- diagrama:inicio -->", "<!-- diagrama:fim -->"
 # Classes de apoio que não fazem parte do diagrama de domínio.
 IGNORAR = {"User", "QuartoVagas", "InternacaoResumo"}

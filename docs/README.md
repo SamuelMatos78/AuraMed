@@ -6,14 +6,14 @@ Os `.md` são para ler direto no GitHub. PDF, SVG e DOCX para entrega ficam na p
 
 ## Para ler
 
-- [Diagrama de classes (UML)](diagramas/classes.md): as classes e as ligações entre elas.
-- [Diagramas e fluxogramas](diagramas/fluxogramas.md): como o sistema funciona.
-- [Cartões CRC](Cartoes_CRC_AuraMed.md): o que cada classe faz e com quem trabalha.
+- [Diagrama de classes (UML)](modelagem/classes.md): as classes e as ligações entre elas.
+- [Diagramas e fluxogramas](modelagem/fluxogramas.md): como o sistema funciona.
+- [Cartões CRC](modelagem/crc.md): o que cada classe faz e com quem trabalha.
 
 ## Para entregar
 
-- Cartões CRC: [DOCX editável](entrega/Cartoes_CRC_AuraMed.docx) e [PDF](entrega/Cartoes_CRC_AuraMed.pdf).
-- Diagrama de classes: [PDF](entrega/Diagrama_Classes_AuraMed.pdf) e [SVG](entrega/Diagrama_Classes_AuraMed.svg).
+- Cartões CRC: [DOCX editável](entrega/cartoes-crc.docx) e [PDF](entrega/cartoes-crc.pdf).
+- Diagrama de classes: [PDF](entrega/diagrama-classes.pdf) e [SVG](entrega/diagrama-classes.svg).
 
 ## Telas de exemplo
 

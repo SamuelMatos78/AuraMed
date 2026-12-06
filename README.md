@@ -38,9 +38,9 @@ Usamos SQL Server. A estrutura está em `auramed/sql/schema.sql`, mas ela **não
 
 ## Como funciona, em desenhos
 
-- [Diagrama de classes (UML)](docs/diagramas/classes.md): as classes e como se ligam.
-- [Diagramas e fluxogramas](docs/diagramas/fluxogramas.md): arquitetura, marcar consulta, internar e dar alta.
-- [Cartões CRC](docs/Cartoes_CRC_AuraMed.md): o que cada classe faz.
+- [Diagrama de classes (UML)](docs/modelagem/classes.md): as classes e como se ligam.
+- [Diagramas e fluxogramas](docs/modelagem/fluxogramas.md): arquitetura, marcar consulta, internar e dar alta.
+- [Cartões CRC](docs/modelagem/crc.md): o que cada classe faz.
 
 ### Hierarquias principais (UML)
 
