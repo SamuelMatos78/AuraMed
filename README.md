@@ -38,17 +38,49 @@ Usamos SQL Server. A estrutura está em `auramed/sql/schema.sql`, mas ela **não
 
 ## Como funciona, em desenhos
 
-- [Diagramas e fluxogramas](docs/Diagramas_AuraMed.md): como o sistema é organizado, marcar consulta, internar e dar alta.
-- [Diagrama de classes](docs/Diagrama_Classes_AuraMed.md): as classes e como se ligam.
+- [Diagrama de classes (UML)](docs/diagramas/classes.md): as classes e como se ligam.
+- [Diagramas e fluxogramas](docs/diagramas/fluxogramas.md): arquitetura, marcar consulta, internar e dar alta.
 - [Cartões CRC](docs/Cartoes_CRC_AuraMed.md): o que cada classe faz.
 
+### Hierarquias principais (UML)
+
 ```mermaid
-flowchart LR
-    A["Pessoa"] --> B["Controllers"] --> C["Serviços"] --> D["Repositories"] --> E[("Banco")]
-    classDef tela fill:#cfe8ff,stroke:#1d6fb8,color:#000
-    classDef regra fill:#d5f5d5,stroke:#2e8b2e,color:#000
-    classDef banco fill:#fff3b8,stroke:#b8960c,color:#000
-    class A,B tela
-    class C,D regra
-    class E banco
+classDiagram
+    class ProfissionalSaude {
+        <<abstract>>
+        +podeRealizar(Atendimento) boolean
+    }
+    class ClinicoGeral
+    class Especialista
+    class Cirurgiao {
+        +String areaCirurgica
+    }
+    ProfissionalSaude <|-- ClinicoGeral
+    ProfissionalSaude <|-- Especialista
+    ProfissionalSaude <|-- Cirurgiao
+
+    class Atendimento {
+        <<abstract>>
+        +LocalDateTime dataHora
+        +LocalDateTime dataHoraFim
+        +validar() void
+    }
+    class Consulta
+    class ConsultaEspecializada {
+        +String especialidadeSolicitada
+    }
+    class AtendimentoEmergencia {
+        +PrioridadeEmergencia prioridade
+    }
+    class ProcedimentoCirurgico {
+        +SalaCirurgica salaCirurgica
+        +StatusProcedimento statusProcedimento
+    }
+    Atendimento <|-- Consulta
+    Atendimento <|-- ConsultaEspecializada
+    Atendimento <|-- AtendimentoEmergencia
+    Atendimento <|-- ProcedimentoCirurgico
+
+    style ProfissionalSaude fill:#1d6fb8,stroke:#0d3b66,color:#fff
+    style Atendimento fill:#2e8b2e,stroke:#145214,color:#fff
 ```

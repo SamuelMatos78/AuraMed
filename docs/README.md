@@ -6,8 +6,8 @@ Os `.md` são para ler direto no GitHub. PDF, SVG e DOCX para entrega ficam na p
 
 ## Para ler
 
-- [Diagramas e fluxogramas](Diagramas_AuraMed.md): como o sistema funciona.
-- [Diagrama de classes](Diagrama_Classes_AuraMed.md): as classes e as ligações entre elas. É gerado pelo código com `python3 scripts/gerar_diagrama_classes.py`.
+- [Diagrama de classes (UML)](diagramas/classes.md): as classes e as ligações entre elas.
+- [Diagramas e fluxogramas](diagramas/fluxogramas.md): como o sistema funciona.
 - [Cartões CRC](Cartoes_CRC_AuraMed.md): o que cada classe faz e com quem trabalha.
 
 ## Para entregar

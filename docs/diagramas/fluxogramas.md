@@ -2,7 +2,7 @@
 
 Aqui estão os desenhos que explicam como o sistema funciona. O GitHub mostra todos direto na página.
 
-Quer ver as classes? Veja o [diagrama de classes](Diagrama_Classes_AuraMed.md). As responsabilidades de cada uma estão nos [cartões CRC](Cartoes_CRC_AuraMed.md).
+Quer ver as classes? Veja o [diagrama de classes](classes.md). As responsabilidades de cada uma estão nos [cartões CRC](../Cartoes_CRC_AuraMed.md).
 
 **Cores:** azul = telas e pessoas · verde = regras do sistema · amarelo = banco de dados e perguntas · vermelho = erro
 
@@ -124,7 +124,7 @@ sequenceDiagram
     participant S as ConsultaService
     participant B as Banco
     U->>S: Quero marcar uma consulta
-    rect rgb(213, 245, 213)
+    rect rgba(46, 139, 46, 0.18)
     S->>B: Paciente e profissional existem?
     B-->>S: Sim
     S->>B: Esse horário está livre?
