@@ -1,5 +1,6 @@
 package com.auramed.auramed;
 
+import com.auramed.auramed.model.Especialista;
 import com.auramed.auramed.model.Paciente;
 import com.auramed.auramed.model.ProfissionalSaude;
 import com.auramed.auramed.model.Quarto;
@@ -46,7 +47,7 @@ class PaginaInternacoesTest {
     void listaInternacoesEOfereceSoPacientesEQuartosDisponiveis() throws Exception {
         Paciente ana = pacientes.cadastrar(new Paciente("Ana Souza", "12345678901", LocalDate.of(1990, 5, 10), "31999990000", "Rua A, 1", "ana@exemplo.com"));
         Paciente bruno = pacientes.cadastrar(new Paciente("Bruno Lima", "98765432100", LocalDate.of(1985, 3, 2), "31988880000", "Rua B, 2", "bruno@exemplo.com"));
-        ProfissionalSaude medica = profissionais.cadastrar(new ProfissionalSaude("Dra. Carla Reis", "CRM-MG 1234", "Cardiologia", "3133330000", "carla@exemplo.com"));
+        ProfissionalSaude medica = profissionais.cadastrar(new Especialista("Dra. Carla Reis", "CRM-MG 1234", "Cardiologia", "3133330000", "carla@exemplo.com"));
         Quarto cheio = quartos.cadastrar(new Quarto("101", 1, 1));
         quartos.cadastrar(new Quarto("202", 2, 2));
         LocalDateTime entrada = LocalDateTime.now().minusDays(5);

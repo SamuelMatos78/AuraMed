@@ -16,10 +16,17 @@ public class Quarto {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private SituacaoQuarto situacao = SituacaoQuarto.DISPONIVEL;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TipoQuarto tipo = TipoQuarto.ENFERMARIA;
 
     protected Quarto() {}
     public Quarto(String numero, Integer andar, Integer capacidadeMaxima) {
+        this(numero, andar, capacidadeMaxima, TipoQuarto.ENFERMARIA);
+    }
+    public Quarto(String numero, Integer andar, Integer capacidadeMaxima, TipoQuarto tipo) {
         this.numero = numero; this.andar = andar; this.capacidadeMaxima = capacidadeMaxima;
+        this.tipo = tipo != null ? tipo : TipoQuarto.ENFERMARIA;
     }
     public Long getId() { return id; }
     public String getNumero() { return numero; }
@@ -30,4 +37,6 @@ public class Quarto {
     public void setCapacidadeMaxima(Integer capacidadeMaxima) { this.capacidadeMaxima = capacidadeMaxima; }
     public SituacaoQuarto getSituacao() { return situacao; }
     public void setSituacao(SituacaoQuarto situacao) { this.situacao = situacao; }
+    public TipoQuarto getTipo() { return tipo != null ? tipo : TipoQuarto.ENFERMARIA; }
+    public void setTipo(TipoQuarto tipo) { this.tipo = tipo != null ? tipo : TipoQuarto.ENFERMARIA; }
 }

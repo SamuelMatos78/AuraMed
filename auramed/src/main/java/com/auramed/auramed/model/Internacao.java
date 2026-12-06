@@ -26,7 +26,7 @@ public class Internacao {
     private LocalDateTime dataPrevistaAlta;
     @Column(name = "data_alta")
     private LocalDateTime dataAlta;
-    @Column(columnDefinition = "nvarchar(max)")
+    @Column(length = 2000)
     private String observacoes;
 
     protected Internacao() {}
