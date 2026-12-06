@@ -170,5 +170,7 @@ public final class ApiDtos {
         }
     }
 
+    public record ConsultasRealizadasResponse(LocalDate inicio, LocalDate fim, long total) {}
+
     public record ApiError(String erro) {}
 }

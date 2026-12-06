@@ -143,9 +143,9 @@
                         </svg>
                     </div>
                     <div class="metric-card__content">
-                        <span>Consultas hoje</span>
-                        <strong>12</strong>
-                        <small>3 ainda agendadas</small>
+                        <span>Consultas realizadas</span>
+                        <strong th:text="${consultasRealizadasMes}">0</strong>
+                        <small>Neste mês</small>
                     </div>
                 </article>
 
@@ -170,11 +170,41 @@
                     </div>
                     <div class="metric-card__content">
                         <span>Quartos disponíveis</span>
-                        <strong>8</strong>
-                        <small>Prontos para ocupação</small>
+                        <strong th:text="${quartosPorSituacao[T(com.auramed.auramed.model.SituacaoQuarto).DISPONIVEL]}">0</strong>
+                        <small th:text="${quartosPorSituacao[T(com.auramed.auramed.model.SituacaoQuarto).OCUPADO] + (quartosPorSituacao[T(com.auramed.auramed.model.SituacaoQuarto).OCUPADO] == 1 ? ' ocupado' : ' ocupados')}">0 ocupados</small>
                     </div>
                 </article>
             </section>
+
+            <div class="indicadores-grid">
+                <section class="appointments-panel" aria-labelledby="modalidade-title">
+                    <header class="panel-header">
+                        <div>
+                            <p class="eyebrow">Indicadores</p>
+                            <h2 id="modalidade-title">Atendimentos por modalidade</h2>
+                        </div>
+                    </header>
+                    <p class="indicador-vazio" th:if="${atendimentosPorModalidade.isEmpty()}">Nenhum atendimento registrado.</p>
+                    <div class="indicador-linha" th:each="m : ${atendimentosPorModalidade}">
+                        <span th:text="${nomesModalidade.getOrDefault(m.key, m.key)}">Modalidade</span>
+                        <strong class="appointment-count" th:text="${m.value}">0</strong>
+                    </div>
+                </section>
+
+                <section class="appointments-panel" aria-labelledby="profissional-title">
+                    <header class="panel-header">
+                        <div>
+                            <p class="eyebrow">Indicadores</p>
+                            <h2 id="profissional-title">Atendimentos por profissional</h2>
+                        </div>
+                    </header>
+                    <p class="indicador-vazio" th:if="${atendimentosPorProfissional.isEmpty()}">Nenhum atendimento registrado.</p>
+                    <div class="indicador-linha" th:each="p : ${atendimentosPorProfissional}">
+                        <span th:text="${p.profissionalNome}">Profissional</span>
+                        <strong class="appointment-count" th:text="${p.total}">0</strong>
+                    </div>
+                </section>
+            </div>
 
             <section class="appointments-panel" aria-labelledby="appointments-title">
                 <header class="panel-header">

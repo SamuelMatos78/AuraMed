@@ -1,7 +1,9 @@
 package com.auramed.auramed.controller;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +15,7 @@ import com.auramed.auramed.model.InternacaoResumo;
 
 import com.auramed.auramed.model.QuartoVagas;
 import com.auramed.auramed.service.ConsultaService;
+import com.auramed.auramed.service.IndicadoresService;
 import com.auramed.auramed.service.InternacaoService;
 import com.auramed.auramed.service.PacienteService;
 import com.auramed.auramed.service.ProfissionalSaudeService;
@@ -27,10 +30,18 @@ public class AuraMedControl {
     private final QuartoService quartos;
     private final PacienteService pacientes;
     private final ConsultaService consultas;
+    private final IndicadoresService indicadores;
+
+    private static final Map<String, String> NOMES_MODALIDADE = Map.of(
+        "CONSULTA_ROTINA", "Consulta de rotina",
+        "CONSULTA_ESPECIALIZADA", "Consulta especializada",
+        "ATENDIMENTO_EMERGENCIA", "Atendimento de emergência",
+        "PROCEDIMENTO_CIRURGICO", "Procedimento cirúrgico");
 
     public AuraMedControl(InternacaoService internacoes, ProfissionalSaudeService profissionais, QuartoService quartos,
-                          PacienteService pacientes, ConsultaService consultas) {
+                          PacienteService pacientes, ConsultaService consultas, IndicadoresService indicadores) {
         this.consultas = consultas;
+        this.indicadores = indicadores;
         this.internacoes = internacoes; this.profissionais = profissionais; this.quartos = quartos;
         this.pacientes = pacientes;
     }
@@ -42,8 +53,14 @@ public class AuraMedControl {
     }
 
     @GetMapping("/home") //contem dashboard
-    public String homePage() {
+    public String homePage(Model model) {
         //model.addAttribute("nome", principal.getName()); entrega futura
+        LocalDate hoje = LocalDate.now();
+        model.addAttribute("consultasRealizadasMes", indicadores.consultasRealizadas(hoje.withDayOfMonth(1), hoje));
+        model.addAttribute("quartosPorSituacao", indicadores.quartosPorSituacao());
+        model.addAttribute("atendimentosPorModalidade", indicadores.atendimentosPorModalidade());
+        model.addAttribute("atendimentosPorProfissional", indicadores.atendimentosPorProfissional());
+        model.addAttribute("nomesModalidade", NOMES_MODALIDADE);
         return "home";
     }
 
