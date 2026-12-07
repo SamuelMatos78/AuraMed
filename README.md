@@ -13,7 +13,7 @@ Trabalho da disciplina de Programação Modular, na PUC Minas.
 
 ## Feito com
 
-Java, Spring Boot, Thymeleaf, HTML, CSS e Maven.
+Java, Spring Boot, Thymeleaf, HTML, CSS, JavaScript, Maven, H2 e PostgreSQL.
 
 ## Como rodar
 
@@ -25,6 +25,8 @@ Na pasta `auramed`:
 
 Depois abra `http://localhost:8081`.
 
+Isso usa o banco H2 local, sem instalar nada. Para usar PostgreSQL, veja [Banco de dados](#banco-de-dados).
+
 Só para conferir se o código compila (sem banco de dados):
 
 ```bash
@@ -34,7 +36,36 @@ cd auramed
 
 ## Banco de dados
 
-Usamos SQL Server. A estrutura está em `auramed/sql/schema.sql`, mas ela **não roda sozinha**. Falta configurar a conexão antes de usar o banco.
+O sistema funciona com dois bancos, escolhidos por **profile** do Spring:
+
+| Situação | Banco | Como ativar |
+|---|---|---|
+| Desenvolvimento no dia a dia (padrão) | H2 em arquivo (`auramed/data/auramed`) | Nada: é só rodar `./mvnw spring-boot:run` |
+| Banco externo, como num ambiente real | PostgreSQL 17 (Docker) | Profile `postgres` |
+
+### Usando o PostgreSQL
+
+Precisa ter o Docker instalado. Na pasta `auramed`:
+
+```bash
+docker compose up -d                                  # sobe o PostgreSQL na porta 5432
+./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+As tabelas são criadas na primeira execução (`ddl-auto=update`). Para parar o banco, use `docker compose down`. Para apagar também os dados, use `docker compose down -v`.
+
+Os dados de conexão padrão (banco, usuário e senha `auramed`) são os mesmos do `docker-compose.yml`. Para usar outro servidor PostgreSQL, defina as variáveis `AURAMED_DB_URL`, `AURAMED_DB_USER` e `AURAMED_DB_PASSWORD`.
+
+### Por que essa configuração
+
+- **H2 continua como padrão** porque qualquer pessoa do grupo (e o professor) consegue clonar e rodar o projeto sem instalar banco nenhum. Os testes também ficam rápidos, usando H2 em memória.
+- **PostgreSQL como banco externo** porque é gratuito, de código aberto e roda igual em Windows, Linux e macOS via Docker. Ele mostra que o sistema funciona com um banco de verdade, separado da aplicação.
+- **Docker Compose** garante que todos usem a mesma versão e a mesma configuração do banco com um único comando, sem instalação manual.
+- **Profiles do Spring** permitem trocar de banco sem mudar código, porque as entidades e consultas usam JPA/JPQL, que funcionam nos dois bancos.
+
+O `auramed/sql/schema.sql` (SQL Server) é da modelagem inicial e não é executado. Hoje quem cria as tabelas é o Hibernate, a partir das entidades.
+
+> Depois de um `git pull` que mude as entidades, apague a pasta `auramed/data/` para o H2 recriar o banco com as colunas novas.
 
 ## Como funciona, em desenhos
 

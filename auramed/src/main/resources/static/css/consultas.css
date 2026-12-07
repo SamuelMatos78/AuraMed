@@ -369,3 +369,49 @@ reutiliza as cores e a estrutura de style.css. */
     color: #fff;
     background: #9c4b25;
 }
+
+/* Formulário de cadastro/edição */
+.consultas-page .form-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.consultas-page .form-footer button {
+    cursor: pointer;
+}
+
+.consultas-page .form-footer button[type="submit"] {
+    color: #fff;
+    background: var(--primary-700);
+}
+
+.consultas-page .form-footer button[type="submit"]:hover:not(:disabled) {
+    background: var(--primary-800);
+}
+
+.consultas-page .form-footer button[type="submit"]:disabled {
+    opacity: .6;
+    cursor: progress;
+}
+
+.consultas-page .form-footer .btn-secundario {
+    border: 1px solid #cfe5eb;
+    color: var(--primary-700);
+    background: transparent;
+}
+
+.consultas-page [hidden] {
+    display: none !important;
+}
+
+.consultas-page .campo--largo {
+    grid-column: 1 / -1;
+}
+
+.consultas-page .campo small {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: .72rem;
+}

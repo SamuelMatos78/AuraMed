@@ -81,7 +81,7 @@
             <span class="status-dot" aria-hidden="true"></span>
             <span>
                 <strong>Ambiente acadêmico</strong>
-                <small>Dados de demonstração</small>
+                <small>Gestão hospitalar</small>
             </span>
         </div>
     </aside>
@@ -113,9 +113,8 @@
                 <div>
                     <p class="eyebrow">Atendimento hospitalar</p>
                     <h1 id="page-title">Consultas</h1>
-                    <p>Acompanhe os horários, os profissionais responsáveis e o status dos atendimentos.</p>
+                    <p>Agende consultas de rotina, especializadas, emergências e procedimentos cirúrgicos, e acompanhe o status de cada atendimento.</p>
                 </div>
-                <span class="today-badge">Dados de demonstração</span>
             </section>
             <section class="metrics-grid resumo-grid" aria-label="Resumo das consultas">
                 <article class="metric-card metric-card--blue">
@@ -141,11 +140,20 @@
                 </article>
             </section>
             <details class="cadastro-panel" id="cadastro">
-                <summary>Nova consulta<span aria-hidden="true">＋</span>
+                <summary>Novo atendimento<span aria-hidden="true">＋</span>
                 </summary>
                 <form class="cadastro-form" id="form-consulta">
-                    <p id="mensagem-form" class="form-aviso" role="status" aria-live="polite">Preencha os dados para agendar uma consulta.</p>
+                    <p id="mensagem-form" class="form-aviso" role="status" aria-live="polite">Escolha a modalidade e preencha os dados para agendar.</p>
                     <div class="campos-grid">
+                        <div class="campo campo--largo">
+                            <label for="modalidade">Modalidade</label>
+                            <select id="modalidade" name="modalidade" required>
+                                <option value="CONSULTA_ROTINA" selected>Consulta de rotina</option>
+                                <option value="CONSULTA_ESPECIALIZADA">Consulta especializada</option>
+                                <option value="ATENDIMENTO_EMERGENCIA">Atendimento de emergência</option>
+                                <option value="PROCEDIMENTO_CIRURGICO">Procedimento cirúrgico</option>
+                            </select>
+                        </div>
                         <div class="campo">
                             <label for="pacienteId">Paciente</label>
                             <select id="pacienteId" name="pacienteId" required>
@@ -157,21 +165,67 @@
                             <label for="profissionalId">Profissional responsável</label>
                             <select id="profissionalId" name="profissionalId" required>
                                 <option value="">Selecione</option>
-                                <option th:each="pr : ${profissionais}" th:value="${pr.id}" th:text="${pr.nome + ' — ' + pr.especialidade}">Profissional</option>
+                                <option th:each="pr : ${profissionais}" th:value="${pr.id}"
+                                        th:attr="data-tipo=${pr.tipoProfissional},data-especialidade=${pr.especialidade}"
+                                        th:text="${pr.nome + ' — ' + pr.especialidade}">Profissional</option>
                             </select>
+                            <small id="dica-profissional" hidden>Somente cirurgiões podem realizar procedimentos cirúrgicos.</small>
                         </div>
                         <div class="campo">
-                            <label for="dataHora">Data e horário</label>
+                            <label for="dataHora">Início</label>
                             <input id="dataHora" name="dataHora" type="datetime-local" required>
                         </div>
                         <div class="campo">
-                            <label for="motivo">Motivo da consulta</label>
+                            <label for="dataHoraFim">Término previsto</label>
+                            <input id="dataHoraFim" name="dataHoraFim" type="datetime-local">
+                            <small>Opcional: em branco, o atendimento dura 30 minutos.</small>
+                        </div>
+                        <div class="campo campo--largo">
+                            <label for="motivo">Motivo</label>
                             <input id="motivo" name="motivo" type="text" maxlength="500" required>
+                        </div>
+                        <div class="campo campo--largo" data-modalidade="CONSULTA_ESPECIALIZADA" hidden>
+                            <label for="especialidadeSolicitada">Especialidade solicitada</label>
+                            <input id="especialidadeSolicitada" name="especialidadeSolicitada" type="text" maxlength="100">
+                            <small>Deve ser a mesma especialidade do profissional escolhido.</small>
+                        </div>
+                        <div class="campo campo--largo" data-modalidade="ATENDIMENTO_EMERGENCIA" hidden>
+                            <label for="prioridade">Prioridade</label>
+                            <select id="prioridade" name="prioridade">
+                                <option value="">Selecione</option>
+                                <option value="BAIXA">Baixa</option>
+                                <option value="MODERADA">Moderada</option>
+                                <option value="ALTA">Alta</option>
+                                <option value="CRITICA">Crítica</option>
+                            </select>
+                        </div>
+                        <div class="campo" data-modalidade="PROCEDIMENTO_CIRURGICO" hidden>
+                            <label for="salaCirurgicaId">Sala cirúrgica</label>
+                            <select id="salaCirurgicaId" name="salaCirurgicaId">
+                                <option value="">Selecione</option>
+                                <option th:each="sala : ${salasCirurgicas}" th:value="${sala.id}"
+                                        th:text="${'Sala ' + sala.codigo + ' · ' + sala.andar + 'º andar'}">Sala</option>
+                            </select>
+                            <small th:if="${#lists.isEmpty(salasCirurgicas)}">Nenhuma sala cirúrgica ativa cadastrada.</small>
+                        </div>
+                        <div class="campo" data-modalidade="PROCEDIMENTO_CIRURGICO" hidden>
+                            <label for="tipoCirurgia">Tipo de cirurgia</label>
+                            <input id="tipoCirurgia" name="tipoCirurgia" type="text" maxlength="100">
+                        </div>
+                        <div class="campo campo--largo" data-modalidade="PROCEDIMENTO_CIRURGICO" hidden>
+                            <label for="descricaoProcedimento">Descrição do procedimento</label>
+                            <textarea id="descricaoProcedimento" name="descricaoProcedimento" rows="2"></textarea>
+                        </div>
+                        <div class="campo campo--largo" data-modalidade="PROCEDIMENTO_CIRURGICO" hidden>
+                            <label for="observacoesPreOperatorias">Observações pré-operatórias</label>
+                            <textarea id="observacoesPreOperatorias" name="observacoesPreOperatorias" rows="2"></textarea>
                         </div>
                     </div>
                     <div class="form-footer">
                         <span>Preencha todos os campos obrigatórios.</span>
-                        <button type="submit">Agendar consulta</button>
+                        <div class="form-botoes">
+                            <button type="submit" id="salvar">Agendar</button>
+                        </div>
                     </div>
                 </form>
             </details>
@@ -185,7 +239,8 @@
                 </header>
                 <p class="form-aviso" th:if="${#lists.isEmpty(consultas)}">Nenhuma consulta agendada até o momento.</p>
                 <div class="registro-lista">
-                    <details class="registro-card" th:each="c : ${consultas}">
+                    <details class="registro-card" th:each="c : ${consultas}"
+                             th:with="modalidadeRotulo=${c.modalidade == 'PROCEDIMENTO_CIRURGICO' ? 'Procedimento cirúrgico' : (c.modalidade == 'ATENDIMENTO_EMERGENCIA' ? 'Emergência' : (c.modalidade == 'CONSULTA_ESPECIALIZADA' ? 'Consulta especializada' : 'Consulta de rotina'))}">
                         <summary class="registro-resumo">
                             <time class="consulta-horario" th:datetime="${c.dataHora}">
                                 <strong th:text="${#temporals.format(c.dataHora, 'HH:mm')}">09:00</strong>
@@ -193,12 +248,16 @@
                             </time>
                             <span class="registro-identificacao">
                                 <strong th:text="${c.paciente.nome}">Paciente</strong>
-                                <span th:text="${c.profissional.nome + ' · ' + c.profissional.especialidade}">Profissional</span>
+                                <span th:text="${modalidadeRotulo + ' · ' + c.profissional.nome + ' · ' + c.profissional.especialidade}">Modalidade · Profissional</span>
                             </span>
                             <span class="consulta-status" th:classappend="${'consulta-status--' + #strings.toLowerCase(c.status.name())}" th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(c.status.name(), '_', ' ')))}">Agendada</span>
                             <span class="seta" aria-hidden="true">⌄</span>
                         </summary>
                         <dl class="registro-dados">
+                            <div>
+                                <dt>Modalidade</dt>
+                                <dd th:text="${modalidadeRotulo}">Consulta de rotina</dd>
+                            </div>
                             <div>
                                 <dt>Paciente</dt>
                                 <dd th:text="${c.paciente.nome}">Paciente</dd>
@@ -209,14 +268,26 @@
                             </div>
                             <div>
                                 <dt>Data e horário</dt>
-                                <dd th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy') + ' às ' + #temporals.format(c.dataHora, 'HH:mm')}">05/10/2026 às 09:00</dd>
+                                <dd th:text="${#temporals.format(c.dataHora, 'dd/MM/yyyy') + ' das ' + #temporals.format(c.dataHora, 'HH:mm') + ' às ' + #temporals.format(c.dataHoraFim, 'HH:mm')}">05/10/2026 das 09:00 às 09:30</dd>
                             </div>
                             <div>
                                 <dt>Status</dt>
                                 <dd th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(c.status.name(), '_', ' ')))}">Agendada</dd>
                             </div>
+                            <div th:if="${c.modalidade == 'CONSULTA_ESPECIALIZADA'}">
+                                <dt>Especialidade solicitada</dt>
+                                <dd th:text="${c.especialidadeSolicitada}">Cardiologia</dd>
+                            </div>
+                            <div th:if="${c.modalidade == 'ATENDIMENTO_EMERGENCIA'}">
+                                <dt>Prioridade</dt>
+                                <dd th:text="${c.prioridade == null ? 'Não informada' : (c.prioridade.name() == 'CRITICA' ? 'Crítica' : (c.prioridade.name() == 'ALTA' ? 'Alta' : (c.prioridade.name() == 'MODERADA' ? 'Moderada' : 'Baixa')))}">Alta</dd>
+                            </div>
+                            <div th:if="${c.modalidade == 'PROCEDIMENTO_CIRURGICO'}">
+                                <dt>Cirurgia</dt>
+                                <dd th:text="${c.tipoCirurgia + (c.salaCirurgica != null ? ' · Sala ' + c.salaCirurgica.codigo : '')}">Tipo · Sala</dd>
+                            </div>
                             <div>
-                                <dt>Motivo da consulta</dt>
+                                <dt>Motivo</dt>
                                 <dd th:text="${c.motivo}">Motivo</dd>
                             </div>
                             <div>
@@ -224,8 +295,9 @@
                                 <dd th:text="${c.observacoesMedicas != null and !#strings.isEmpty(c.observacoesMedicas)} ? ${c.observacoesMedicas} : 'Sem observações médicas.'">Sem observações médicas.</dd>
                             </div>
                         </dl>
-                        <div class="registro-acoes" th:if="${c.status.name() == 'AGENDADA' or c.status.name() == 'CONFIRMADA'}">
-                            <button type="button" class="btn-cancelar" th:attr="data-id=${c.id}">Cancelar consulta</button>
+                        <!-- A API cancela consultas de rotina (/consultas/{id}/status) e cirurgias (/atendimentos/{id}/cancelar). -->
+                        <div class="registro-acoes" th:if="${(c.status.name() == 'AGENDADA' or c.status.name() == 'CONFIRMADA') and (c.modalidade == 'CONSULTA_ROTINA' or c.modalidade == 'PROCEDIMENTO_CIRURGICO')}">
+                            <button type="button" class="btn-cancelar" th:attr="data-id=${c.id},data-modalidade=${c.modalidade}">Cancelar</button>
                         </div>
                     </details>
                 </div>
@@ -237,37 +309,91 @@
     (function () {
         var form = document.getElementById('form-consulta');
         var msg = document.getElementById('mensagem-form');
+        var salvar = document.getElementById('salvar');
+        var dicaProfissional = document.getElementById('dica-profissional');
 
         function erroDe(resp) {
             return resp.json().then(function (j) { return j.erro; }).catch(function () { return null; })
                 .then(function (m) { return m || 'Não foi possível concluir a operação.'; });
         }
 
+        // Mostra só os campos da modalidade escolhida; cirurgias aceitam apenas cirurgiões.
+        function atualizarModalidade() {
+            var modalidade = form.modalidade.value;
+            form.querySelectorAll('[data-modalidade]').forEach(function (campo) {
+                var ativo = campo.dataset.modalidade === modalidade;
+                campo.hidden = !ativo;
+                campo.querySelectorAll('input, select').forEach(function (c) { c.required = ativo && c.name !== 'descricaoProcedimento'; });
+            });
+            var somenteCirurgioes = modalidade === 'PROCEDIMENTO_CIRURGICO';
+            Array.prototype.forEach.call(form.profissionalId.options, function (opcao) {
+                if (!opcao.value) return;
+                opcao.disabled = opcao.hidden = somenteCirurgioes && opcao.dataset.tipo !== 'CIRURGIAO';
+            });
+            if (form.profissionalId.selectedOptions[0] && form.profissionalId.selectedOptions[0].disabled) {
+                form.profissionalId.value = '';
+            }
+            dicaProfissional.hidden = !somenteCirurgioes;
+            sugerirEspecialidade();
+        }
+
+        // Na consulta especializada, sugere a especialidade do profissional escolhido.
+        function sugerirEspecialidade() {
+            var opcao = form.profissionalId.selectedOptions[0];
+            if (form.modalidade.value === 'CONSULTA_ESPECIALIZADA' && opcao && opcao.value
+                && !form.especialidadeSolicitada.value.trim()) {
+                form.especialidadeSolicitada.value = opcao.dataset.especialidade || '';
+            }
+        }
+
+        form.modalidade.addEventListener('change', atualizarModalidade);
+        form.profissionalId.addEventListener('change', sugerirEspecialidade);
+        atualizarModalidade();
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
+            var modalidade = form.modalidade.value;
             var corpo = {
+                modalidade: modalidade,
                 pacienteId: Number(form.pacienteId.value),
                 profissionalId: Number(form.profissionalId.value),
                 dataHora: form.dataHora.value,
-                motivo: form.motivo.value
+                dataHoraFim: form.dataHoraFim.value || null,
+                motivo: form.motivo.value.trim()
             };
-            fetch('/consultas', {
+            if (corpo.dataHoraFim && corpo.dataHoraFim <= corpo.dataHora) {
+                msg.textContent = 'O término deve ser depois do início.';
+                return;
+            }
+            if (modalidade === 'CONSULTA_ESPECIALIZADA') {
+                corpo.especialidadeSolicitada = form.especialidadeSolicitada.value.trim();
+            } else if (modalidade === 'ATENDIMENTO_EMERGENCIA') {
+                corpo.prioridade = form.prioridade.value;
+            } else if (modalidade === 'PROCEDIMENTO_CIRURGICO') {
+                corpo.salaCirurgicaId = Number(form.salaCirurgicaId.value);
+                corpo.tipoCirurgia = form.tipoCirurgia.value.trim();
+                corpo.descricaoProcedimento = form.descricaoProcedimento.value.trim() || null;
+                corpo.observacoesPreOperatorias = form.observacoesPreOperatorias.value.trim() || null;
+            }
+            salvar.disabled = true;
+            fetch('/atendimentos', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
                 body: JSON.stringify(corpo)
             }).then(function (resp) {
                 if (resp.ok) { window.location.reload(); return; }
-                return erroDe(resp).then(function (m) { msg.textContent = m; });
-            }).catch(function () { msg.textContent = 'Falha de conexão com o servidor.'; });
+                return erroDe(resp).then(function (m) { msg.textContent = m; salvar.disabled = false; });
+            }).catch(function () { msg.textContent = 'Falha de conexão com o servidor.'; salvar.disabled = false; });
         });
 
         document.querySelectorAll('.btn-cancelar').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                if (!confirm('Cancelar esta consulta?')) return;
-                fetch('/consultas/' + btn.dataset.id + '/status', {
+                if (!confirm('Cancelar este atendimento?')) return;
+                var cirurgia = btn.dataset.modalidade === 'PROCEDIMENTO_CIRURGICO';
+                fetch(cirurgia ? '/atendimentos/' + btn.dataset.id + '/cancelar' : '/consultas/' + btn.dataset.id + '/status', {
                     method: 'PATCH',
                     headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-                    body: JSON.stringify({status: 'CANCELADA'})
+                    body: cirurgia ? null : JSON.stringify({status: 'CANCELADA'})
                 }).then(function (resp) {
                     if (resp.ok) { window.location.reload(); return; }
                     return erroDe(resp).then(function (m) { alert(m); });

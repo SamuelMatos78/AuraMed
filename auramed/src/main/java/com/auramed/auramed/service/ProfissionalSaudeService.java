@@ -1,5 +1,6 @@
 package com.auramed.auramed.service;
 
+import com.auramed.auramed.model.Cirurgiao;
 import com.auramed.auramed.model.ProfissionalSaude;
 import com.auramed.auramed.repository.ProfissionalSaudeRepository;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,10 @@ public class ProfissionalSaudeService {
         atual.setNome(dados.getNome()); atual.setRegistroProfissional(dados.getRegistroProfissional());
         atual.setEspecialidade(dados.getEspecialidade()); atual.setTelefone(dados.getTelefone());
         atual.setEmail(dados.getEmail());
+        if (atual instanceof Cirurgiao cirurgiao && dados instanceof Cirurgiao novosDados) {
+            String area = novosDados.getAreaCirurgica();
+            cirurgiao.setAreaCirurgica(area == null || area.isBlank() ? null : area.trim());
+        }
         return atual;
     }
 
