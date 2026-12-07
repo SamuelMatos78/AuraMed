@@ -162,7 +162,6 @@ class FrontEndEBancoTest {
             .andExpect(jsonPath("$.dataAlta", startsWith("2026-12-02T10:30")));
         assertEquals(SituacaoQuarto.DISPONIVEL, quartos.buscar(quarto.getId()).getSituacao());
     }
- ----------
 
     @Test
     void cadastrarPacienteComCpfInvalidoRetorna400() throws Exception {
