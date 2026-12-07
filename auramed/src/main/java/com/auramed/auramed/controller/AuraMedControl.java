@@ -64,6 +64,8 @@ public class AuraMedControl {
     @GetMapping("/home")
     public String homePage(Model model) {
         LocalDate hoje = LocalDate.now();
+        model.addAttribute("totalPacientes", pacientes.listar().size());
+        model.addAttribute("internacoesAtivas", internacoes.listarResumos().stream().filter(InternacaoResumo::isAtiva).count());
         model.addAttribute("consultasRealizadasMes", indicadores.consultasRealizadas(hoje.withDayOfMonth(1), hoje));
         model.addAttribute("quartosPorSituacao", indicadores.quartosPorSituacao());
         model.addAttribute("atendimentosPorModalidade", indicadores.atendimentosPorModalidade());

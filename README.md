@@ -21,6 +21,11 @@ Trabalho da disciplina de Programação Modular, na PUC Minas.
 
 ## Telas do sistema
 
+![Fluxo do AuraMed](docs/telas/fluxo.gif)
+
+<details>
+<summary>Ver prints individuais das 6 telas</summary>
+
 | Dashboard (Indicadores) | Atendimentos (4 modalidades) |
 |---|---|
 | ![Dashboard](docs/telas/dashboard.png) | ![Atendimentos](docs/telas/atendimentos.png) |
@@ -32,6 +37,8 @@ Trabalho da disciplina de Programação Modular, na PUC Minas.
 | Quartos e Vagas | Pacientes |
 |---|---|
 | ![Quartos](docs/telas/quartos.png) | ![Pacientes](docs/telas/pacientes.png) |
+
+</details>
 
 ## Feito com
 
