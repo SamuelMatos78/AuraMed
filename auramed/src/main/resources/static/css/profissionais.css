@@ -286,3 +286,73 @@ reutiliza as cores e a estrutura de style.css. */
         padding: 22px 16px;
     }
 }
+
+/* Formulário de cadastro/edição */
+.profissionais-page .form-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.profissionais-page .form-footer button {
+    cursor: pointer;
+}
+
+.profissionais-page .form-footer button[type="submit"] {
+    color: #fff;
+    background: var(--primary-700);
+}
+
+.profissionais-page .form-footer button[type="submit"]:hover:not(:disabled) {
+    background: var(--primary-800);
+}
+
+.profissionais-page .form-footer button[type="submit"]:disabled {
+    opacity: .6;
+    cursor: progress;
+}
+
+.profissionais-page .form-footer .btn-secundario {
+    border: 1px solid #cfe5eb;
+    color: var(--primary-700);
+    background: transparent;
+}
+
+.profissionais-page .registro-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 20px 18px;
+}
+
+.profissionais-page .btn-editar {
+    padding: 8px 14px;
+    border: 1px solid #cfe5eb;
+    border-radius: 8px;
+    color: var(--primary-700);
+    background: var(--primary-50);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.profissionais-page .btn-editar:hover {
+    background: var(--primary-100);
+}
+
+.profissionais-page [hidden] {
+    display: none !important;
+}
+
+.profissionais-page .campo small {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: .72rem;
+}
+
+.profissionais-page .campo select:disabled {
+    color: var(--text-muted);
+    background: #f4f7fa;
+}

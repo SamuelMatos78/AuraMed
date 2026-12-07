@@ -1,0 +1,25 @@
+# Banco PostgreSQL para o profile "postgres" do AuraMed.
+# Subir:   docker compose up -d
+# Parar:   docker compose down        (os dados continuam no volume)
+# Apagar:  docker compose down -v     (remove o volume e todos os dados)
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: auramed-postgres
+    environment:
+      POSTGRES_DB: auramed
+      POSTGRES_USER: auramed
+      POSTGRES_PASSWORD: auramed
+    ports:
+      - "5432:5432"
+    volumes:
+      - auramed-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auramed -d auramed"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  auramed-pgdata:

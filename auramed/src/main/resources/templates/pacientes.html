@@ -113,10 +113,51 @@
                 <div>
                     <p class="eyebrow">Atendimento hospitalar</p>
                     <h1 id="pacientes-title">Pacientes</h1>
-                    <p>Consulte a identificação e os dados de contato dos pacientes.</p>
+                    <p>Cadastre, consulte e atualize a identificação e os dados de contato dos pacientes.</p>
                 </div>
                 <a class="today-badge" href="/home" th:href="@{/home}">Voltar ao dashboard</a>
             </section>
+
+            <details class="cadastro-panel" id="cadastro">
+                <summary><strong id="titulo-cadastro">Novo paciente</strong><span aria-hidden="true">＋</span></summary>
+                <form class="cadastro-form" id="form-paciente">
+                    <input type="hidden" name="editandoId">
+                    <p id="mensagem-form" class="form-aviso" role="status" aria-live="polite">Preencha os dados para cadastrar um paciente.</p>
+                    <div class="campos-grid">
+                        <div class="campo">
+                            <label for="nome">Nome completo</label>
+                            <input id="nome" name="nome" type="text" maxlength="150" autocomplete="name" required>
+                        </div>
+                        <div class="campo">
+                            <label for="cpf">CPF</label>
+                            <input id="cpf" name="cpf" type="text" inputmode="numeric" maxlength="14" placeholder="Somente números" required>
+                        </div>
+                        <div class="campo">
+                            <label for="dataNascimento">Data de nascimento</label>
+                            <input id="dataNascimento" name="dataNascimento" type="date" required>
+                        </div>
+                        <div class="campo">
+                            <label for="telefone">Telefone</label>
+                            <input id="telefone" name="telefone" type="tel" maxlength="20" autocomplete="tel" required>
+                        </div>
+                        <div class="campo">
+                            <label for="email">E-mail</label>
+                            <input id="email" name="email" type="email" maxlength="150" autocomplete="email" required>
+                        </div>
+                        <div class="campo">
+                            <label for="endereco">Endereço</label>
+                            <input id="endereco" name="endereco" type="text" maxlength="255" autocomplete="street-address" required>
+                        </div>
+                    </div>
+                    <div class="form-footer">
+                        <span>Todos os campos são obrigatórios.</span>
+                        <div class="form-botoes">
+                            <button type="button" class="btn-secundario" id="cancelar-edicao" hidden>Cancelar edição</button>
+                            <button type="submit" id="salvar">Salvar cadastro</button>
+                        </div>
+                    </div>
+                </form>
+            </details>
 
             <section class="appointments-panel pacientes-panel" aria-labelledby="lista-pacientes-title">
                 <header class="panel-header">
@@ -143,7 +184,7 @@
                 </div>
 
                 <div class="pacientes-lista" th:if="${pacientes != null and not #lists.isEmpty(pacientes)}">
-                    <p class="pacientes-orientacao">Selecione um paciente para ver seus dados. O CPF aparece parcialmente oculto.</p>
+                    <p class="pacientes-orientacao">Selecione um paciente para ver ou editar seus dados. O CPF aparece parcialmente oculto.</p>
                     <details class="paciente-card" th:each="paciente : ${pacientes}">
                         <summary class="paciente-resumo">
                             <span class="patient-avatar patient-avatar--blue" aria-hidden="true" th:text="${#strings.substring(paciente.nome, 0, 1)}">P</span>
@@ -174,11 +215,90 @@
                                 <dd th:text="${paciente.endereco}">Endereço</dd>
                             </div>
                         </dl>
+                        <div class="registro-acoes">
+                            <button type="button" class="btn-editar" th:attr="data-id=${paciente.id}">Editar dados</button>
+                        </div>
                     </details>
                 </div>
             </section>
         </main>
     </div>
 </div>
+<script>
+    (function () {
+        var form = document.getElementById('form-paciente');
+        var painel = document.getElementById('cadastro');
+        var titulo = document.getElementById('titulo-cadastro');
+        var msg = document.getElementById('mensagem-form');
+        var salvar = document.getElementById('salvar');
+        var cancelarEdicao = document.getElementById('cancelar-edicao');
+        var textoInicial = msg.textContent;
+
+        function erroDe(resp) {
+            return resp.json().then(function (j) { return j.erro; }).catch(function () { return null; })
+                .then(function (m) { return m || 'Não foi possível concluir a operação.'; });
+        }
+
+        function modoCadastro() {
+            form.reset();
+            form.editandoId.value = '';
+            titulo.textContent = 'Novo paciente';
+            salvar.textContent = 'Salvar cadastro';
+            cancelarEdicao.hidden = true;
+            msg.textContent = textoInicial;
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var id = form.editandoId.value;
+            var corpo = {
+                nome: form.nome.value.trim(),
+                cpf: form.cpf.value.replace(/\D/g, ''),
+                dataNascimento: form.dataNascimento.value,
+                telefone: form.telefone.value.trim(),
+                endereco: form.endereco.value.trim(),
+                email: form.email.value.trim()
+            };
+            salvar.disabled = true;
+            fetch(id ? '/pacientes/' + id : '/pacientes', {
+                method: id ? 'PUT' : 'POST',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                body: JSON.stringify(corpo)
+            }).then(function (resp) {
+                if (resp.ok) { window.location.reload(); return; }
+                return erroDe(resp).then(function (m) { msg.textContent = m; salvar.disabled = false; });
+            }).catch(function () { msg.textContent = 'Falha de conexão com o servidor.'; salvar.disabled = false; });
+        });
+
+        cancelarEdicao.addEventListener('click', modoCadastro);
+
+        document.querySelectorAll('.btn-editar').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fetch('/pacientes/' + btn.dataset.id, {headers: {'Accept': 'application/json'}})
+                    .then(function (resp) {
+                        if (!resp.ok) return erroDe(resp).then(function (m) { throw new Error(m); });
+                        return resp.json();
+                    })
+                    .then(function (p) {
+                        modoCadastro();
+                        form.editandoId.value = p.id;
+                        form.nome.value = p.nome;
+                        form.cpf.value = p.cpf;
+                        form.dataNascimento.value = p.dataNascimento;
+                        form.telefone.value = p.telefone;
+                        form.endereco.value = p.endereco;
+                        form.email.value = p.email;
+                        titulo.textContent = 'Editar paciente';
+                        salvar.textContent = 'Salvar alterações';
+                        cancelarEdicao.hidden = false;
+                        msg.textContent = 'Editando ' + p.nome + '.';
+                        painel.open = true;
+                        painel.scrollIntoView({behavior: 'smooth'});
+                    })
+                    .catch(function (erro) { painel.open = true; msg.textContent = erro.message; });
+            });
+        });
+    })();
+</script>
 </body>
 </html>

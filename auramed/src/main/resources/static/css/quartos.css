@@ -36,3 +36,187 @@
     outline: 2px solid var(--primary-700);
     outline-offset: 4px;
 }
+
+/* Formulário de cadastro/edição */
+.quartos-page .cadastro-panel {
+    margin-top: 24px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.quartos-page .cadastro-panel > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 26px;
+    color: var(--primary-700);
+    font-size: .9rem;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.quartos-page .cadastro-panel > summary::-webkit-details-marker {
+    display: none;
+}
+
+.quartos-page .cadastro-panel > summary > span {
+    font-size: 1.4rem;
+}
+
+.quartos-page .cadastro-panel[open] > summary > span {
+    transform: rotate(45deg);
+}
+
+.quartos-page .cadastro-form {
+    padding: 0 26px 24px;
+}
+
+.quartos-page .form-aviso {
+    margin: 0 0 22px;
+    color: var(--text-muted);
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+.quartos-page .campos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.quartos-page .campo {
+    min-width: 0;
+}
+
+.quartos-page .campo label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.quartos-page .campo input, .quartos-page .campo select, .quartos-page .campo textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    border: 1px solid #bfcfd9;
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    font-size: .85rem;
+}
+
+.quartos-page .campo textarea {
+    resize: vertical;
+}
+
+.quartos-page .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.quartos-page .form-footer > span {
+    color: var(--text-muted);
+    font-size: .75rem;
+}
+
+.quartos-page .form-footer button {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 9px;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.quartos-page .form-footer button:disabled {
+    color: #546777;
+    background: #e3eaf0;
+    cursor: not-allowed;
+}
+
+.quartos-page .form-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.quartos-page .form-footer button {
+    cursor: pointer;
+}
+
+.quartos-page .form-footer button[type="submit"] {
+    color: #fff;
+    background: var(--primary-700);
+}
+
+.quartos-page .form-footer button[type="submit"]:hover:not(:disabled) {
+    background: var(--primary-800);
+}
+
+.quartos-page .form-footer button[type="submit"]:disabled {
+    opacity: .6;
+    cursor: progress;
+}
+
+.quartos-page .form-footer .btn-secundario {
+    border: 1px solid #cfe5eb;
+    color: var(--primary-700);
+    background: transparent;
+}
+
+.quartos-page .registro-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 20px 18px;
+}
+
+.quartos-page .btn-editar {
+    padding: 8px 14px;
+    border: 1px solid #cfe5eb;
+    border-radius: 8px;
+    color: var(--primary-700);
+    background: var(--primary-50);
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.quartos-page .btn-editar:hover {
+    background: var(--primary-100);
+}
+
+.quartos-page [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 580px) {
+    .quartos-page .campos-grid {
+        grid-template-columns: 1fr;
+    }
+    .quartos-page .form-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+.quartos-page .lista-quartos {
+    margin-top: 24px;
+}
+
+.quartos-page .quarto-card .btn-editar {
+    align-self: flex-start;
+    margin-top: 12px;
+}

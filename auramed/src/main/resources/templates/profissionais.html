@@ -81,7 +81,7 @@
             <span class="status-dot" aria-hidden="true"></span>
             <span>
                 <strong>Ambiente acadêmico</strong>
-                <small>Dados de demonstração</small>
+                <small>Gestão hospitalar</small>
             </span>
         </div>
     </aside>
@@ -113,39 +113,51 @@
                 <div>
                     <p class="eyebrow">Atendimento hospitalar</p>
                     <h1 id="page-title">Profissionais</h1>
-                    <p>Consulte a equipe de saúde, suas especialidades e os dados de contato.</p>
+                    <p>Cadastre e atualize a equipe de saúde, com tipo, especialidade e dados de contato.</p>
                 </div>
-                <span class="today-badge">Dados de demonstração</span>
             </section>
-            <section class="metrics-grid resumo-grid" aria-label="Resumo dos dados de demonstração">
+            <section class="metrics-grid resumo-grid" aria-label="Resumo dos profissionais">
                 <article class="metric-card metric-card--blue">
                     <div class="metric-card__content">
                         <span>Profissionais cadastrados</span>
-                        <strong>3</strong>
-                        <small>Na lista demonstrativa</small>
+                        <strong th:text="${#lists.size(profissionais)}">0</strong>
+                        <small>Equipe de saúde</small>
                     </div>
                 </article>
                 <article class="metric-card metric-card--violet">
                     <div class="metric-card__content">
                         <span>Especialidades</span>
-                        <strong>3</strong>
+                        <strong th:text="${totalEspecialidades}">0</strong>
                         <small>Áreas de atendimento</small>
                     </div>
                 </article>
                 <article class="metric-card metric-card--green">
                     <div class="metric-card__content">
-                        <span>Contatos disponíveis</span>
-                        <strong>3</strong>
-                        <small>Telefone e e-mail informados</small>
+                        <span>Cirurgiões</span>
+                        <strong th:text="${totalCirurgioes}">0</strong>
+                        <small>Podem realizar procedimentos</small>
                     </div>
                 </article>
             </section>
             <details class="cadastro-panel" id="cadastro">
-                <summary>Novo profissional<span aria-hidden="true">＋</span>
-                </summary>
-                <form class="cadastro-form" aria-describedby="aviso-cadastro">
-                    <p id="aviso-cadastro" class="form-aviso">Formulário demonstrativo. Os dados preenchidos não são salvos.</p>
+                <summary><strong id="titulo-cadastro">Novo profissional</strong><span aria-hidden="true">＋</span></summary>
+                <form class="cadastro-form" id="form-profissional">
+                    <input type="hidden" name="editandoId">
+                    <p id="mensagem-form" class="form-aviso" role="status" aria-live="polite">Preencha os dados para cadastrar um profissional.</p>
                     <div class="campos-grid">
+                        <div class="campo">
+                            <label for="tipoProfissional">Tipo de profissional</label>
+                            <select id="tipoProfissional" name="tipoProfissional" required>
+                                <option value="CLINICO_GERAL">Clínico geral</option>
+                                <option value="ESPECIALISTA" selected>Especialista</option>
+                                <option value="CIRURGIAO">Cirurgião</option>
+                            </select>
+                            <small id="dica-tipo" hidden>O tipo não pode ser alterado depois do cadastro.</small>
+                        </div>
+                        <div class="campo" id="campo-area-cirurgica" hidden>
+                            <label for="areaCirurgica">Área cirúrgica</label>
+                            <input id="areaCirurgica" name="areaCirurgica" type="text" maxlength="100" placeholder="Ex.: Cirurgia cardíaca">
+                        </div>
                         <div class="campo">
                             <label for="nome">Nome completo</label>
                             <input id="nome" name="nome" type="text" maxlength="150" autocomplete="name" required>
@@ -168,8 +180,11 @@
                         </div>
                     </div>
                     <div class="form-footer">
-                        <span>Preencha todos os campos obrigatórios.</span>
-                        <button type="submit" disabled>Salvar cadastro</button>
+                        <span>A área cirúrgica é opcional; os demais campos são obrigatórios.</span>
+                        <div class="form-botoes">
+                            <button type="button" class="btn-secundario" id="cancelar-edicao" hidden>Cancelar edição</button>
+                            <button type="submit" id="salvar">Salvar cadastro</button>
+                        </div>
                     </div>
                 </form>
             </details>
@@ -179,124 +194,153 @@
                         <p class="eyebrow">Profissionais cadastrados</p>
                         <h2 id="lista-title">Equipe de saúde</h2>
                     </div>
-                    <span class="appointment-count">3 profissionais</span>
+                    <span class="appointment-count" th:text="${#lists.size(profissionais) + (#lists.size(profissionais) == 1 ? ' profissional' : ' profissionais')}">0 profissionais</span>
                 </header>
+                <p class="form-aviso" th:if="${#lists.isEmpty(profissionais)}">Nenhum profissional cadastrado até o momento.</p>
                 <div class="registro-lista">
-                    <details class="registro-card">
+                    <details class="registro-card" th:each="p, info : ${profissionais}"
+                             th:with="tipoRotulo=${p.tipoProfissional == 'CIRURGIAO' ? 'Cirurgião' : (p.tipoProfissional == 'CLINICO_GERAL' ? 'Clínico geral' : 'Especialista')}">
                         <summary class="registro-resumo">
-                            <span class="patient-avatar patient-avatar--blue" aria-hidden="true">AH</span>
+                            <span class="patient-avatar" aria-hidden="true"
+                                  th:classappend="${info.index % 3 == 0 ? 'patient-avatar--blue' : (info.index % 3 == 1 ? 'patient-avatar--violet' : 'patient-avatar--orange')}"
+                                  th:text="${#strings.toUpperCase(#strings.substring(p.nome, 0, 1))}">P</span>
                             <span class="registro-identificacao">
-                                <strong>Dra. Ana Helena</strong>
-                                <span>Cardiologia · CRM-MG 000001</span>
+                                <strong th:text="${p.nome}">Nome</strong>
+                                <span th:text="${tipoRotulo + ' · ' + p.especialidade + ' · ' + p.registroProfissional}">Tipo · Especialidade · Registro</span>
                             </span>
-                            <span class="registro-acao">Ver dados <span class="seta" aria-hidden="true">⌄</span>
-                        </span>
-                    </summary>
-                    <dl class="registro-dados">
-                        <div>
-                            <dt>Nome completo</dt>
-                            <dd>Dra. Ana Helena</dd>
+                            <span class="registro-acao">Ver dados <span class="seta" aria-hidden="true">⌄</span></span>
+                        </summary>
+                        <dl class="registro-dados">
+                            <div>
+                                <dt>Tipo</dt>
+                                <dd th:text="${tipoRotulo}">Especialista</dd>
+                            </div>
+                            <div>
+                                <dt>Registro profissional</dt>
+                                <dd th:text="${p.registroProfissional}">CRM</dd>
+                            </div>
+                            <div>
+                                <dt>Especialidade</dt>
+                                <dd th:text="${p.especialidade}">Especialidade</dd>
+                            </div>
+                            <div th:if="${p.tipoProfissional == 'CIRURGIAO'}">
+                                <dt>Área cirúrgica</dt>
+                                <dd th:text="${p.areaCirurgica != null ? p.areaCirurgica : 'Não informada'}">Área</dd>
+                            </div>
+                            <div>
+                                <dt>Telefone</dt>
+                                <dd><a th:href="${'tel:' + p.telefone}" th:text="${p.telefone}">Telefone</a></dd>
+                            </div>
+                            <div>
+                                <dt>E-mail</dt>
+                                <dd><a th:href="${'mailto:' + p.email}" th:text="${p.email}">E-mail</a></dd>
+                            </div>
+                        </dl>
+                        <div class="registro-acoes">
+                            <button type="button" class="btn-editar" th:attr="data-id=${p.id}">Editar dados</button>
                         </div>
-                        <div>
-                            <dt>Registro profissional</dt>
-                            <dd>CRM-MG 000001</dd>
-                        </div>
-                        <div>
-                            <dt>Especialidade</dt>
-                            <dd>Cardiologia</dd>
-                        </div>
-                        <div>
-                            <dt>Telefone</dt>
-                            <dd>
-                                <a href="tel:+5531900000001">(31) 90000-0001</a>
-                            </dd>
-                        </div>
-                        <div>
-                            <dt>E-mail</dt>
-                            <dd>
-                                <a href="mailto:ana.helena@example.com">ana.helena@example.com</a>
-                            </dd>
-                        </div>
-                    </dl>
-                </details>
-                <details class="registro-card">
-                    <summary class="registro-resumo">
-                        <span class="patient-avatar patient-avatar--violet" aria-hidden="true">RL</span>
-                        <span class="registro-identificacao">
-                            <strong>Dr. Rafael Lima</strong>
-                            <span>Clínica médica · CRM-MG 000002</span>
-                        </span>
-                        <span class="registro-acao">Ver dados <span class="seta" aria-hidden="true">⌄</span>
-                    </span>
-                </summary>
-                <dl class="registro-dados">
-                    <div>
-                        <dt>Nome completo</dt>
-                        <dd>Dr. Rafael Lima</dd>
-                    </div>
-                    <div>
-                        <dt>Registro profissional</dt>
-                        <dd>CRM-MG 000002</dd>
-                    </div>
-                    <div>
-                        <dt>Especialidade</dt>
-                        <dd>Clínica médica</dd>
-                    </div>
-                    <div>
-                        <dt>Telefone</dt>
-                        <dd>
-                            <a href="tel:+5531900000002">(31) 90000-0002</a>
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>E-mail</dt>
-                        <dd>
-                            <a href="mailto:rafael.lima@example.com">rafael.lima@example.com</a>
-                        </dd>
-                    </div>
-                </dl>
-            </details>
-            <details class="registro-card">
-                <summary class="registro-resumo">
-                    <span class="patient-avatar patient-avatar--orange" aria-hidden="true">BC</span>
-                    <span class="registro-identificacao">
-                        <strong>Dra. Beatriz Costa</strong>
-                        <span>Pediatria · CRM-MG 000003</span>
-                    </span>
-                    <span class="registro-acao">Ver dados <span class="seta" aria-hidden="true">⌄</span>
-                </span>
-            </summary>
-            <dl class="registro-dados">
-                <div>
-                    <dt>Nome completo</dt>
-                    <dd>Dra. Beatriz Costa</dd>
+                    </details>
                 </div>
-                <div>
-                    <dt>Registro profissional</dt>
-                    <dd>CRM-MG 000003</dd>
-                </div>
-                <div>
-                    <dt>Especialidade</dt>
-                    <dd>Pediatria</dd>
-                </div>
-                <div>
-                    <dt>Telefone</dt>
-                    <dd>
-                        <a href="tel:+5531900000003">(31) 90000-0003</a>
-                    </dd>
-                </div>
-                <div>
-                    <dt>E-mail</dt>
-                    <dd>
-                        <a href="mailto:beatriz.costa@example.com">beatriz.costa@example.com</a>
-                    </dd>
-                </div>
-            </dl>
-        </details>
+            </section>
+        </main>
     </div>
-</section>
-</main>
 </div>
-</div>
+<script>
+    (function () {
+        var form = document.getElementById('form-profissional');
+        var painel = document.getElementById('cadastro');
+        var titulo = document.getElementById('titulo-cadastro');
+        var msg = document.getElementById('mensagem-form');
+        var salvar = document.getElementById('salvar');
+        var cancelarEdicao = document.getElementById('cancelar-edicao');
+        var campoArea = document.getElementById('campo-area-cirurgica');
+        var dicaTipo = document.getElementById('dica-tipo');
+        var textoInicial = msg.textContent;
+
+        function erroDe(resp) {
+            return resp.json().then(function (j) { return j.erro; }).catch(function () { return null; })
+                .then(function (m) { return m || 'Não foi possível concluir a operação.'; });
+        }
+
+        // A área cirúrgica só faz sentido para cirurgiões.
+        function atualizarAreaCirurgica() {
+            var cirurgiao = form.tipoProfissional.value === 'CIRURGIAO';
+            campoArea.hidden = !cirurgiao;
+            if (!cirurgiao) form.areaCirurgica.value = '';
+        }
+
+        function modoCadastro() {
+            form.reset();
+            form.editandoId.value = '';
+            form.tipoProfissional.disabled = false;
+            dicaTipo.hidden = true;
+            titulo.textContent = 'Novo profissional';
+            salvar.textContent = 'Salvar cadastro';
+            cancelarEdicao.hidden = true;
+            msg.textContent = textoInicial;
+            atualizarAreaCirurgica();
+        }
+
+        form.tipoProfissional.addEventListener('change', atualizarAreaCirurgica);
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var id = form.editandoId.value;
+            var tipo = form.tipoProfissional.value;
+            var corpo = {
+                nome: form.nome.value.trim(),
+                registroProfissional: form.registroProfissional.value.trim(),
+                especialidade: form.especialidade.value.trim(),
+                telefone: form.telefone.value.trim(),
+                email: form.email.value.trim(),
+                tipoProfissional: tipo,
+                areaCirurgica: tipo === 'CIRURGIAO' ? (form.areaCirurgica.value.trim() || null) : null
+            };
+            salvar.disabled = true;
+            fetch(id ? '/profissionais/' + id : '/profissionais', {
+                method: id ? 'PUT' : 'POST',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                body: JSON.stringify(corpo)
+            }).then(function (resp) {
+                if (resp.ok) { window.location.reload(); return; }
+                return erroDe(resp).then(function (m) { msg.textContent = m; salvar.disabled = false; });
+            }).catch(function () { msg.textContent = 'Falha de conexão com o servidor.'; salvar.disabled = false; });
+        });
+
+        cancelarEdicao.addEventListener('click', modoCadastro);
+
+        document.querySelectorAll('.btn-editar').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fetch('/profissionais/' + btn.dataset.id, {headers: {'Accept': 'application/json'}})
+                    .then(function (resp) {
+                        if (!resp.ok) return erroDe(resp).then(function (m) { throw new Error(m); });
+                        return resp.json();
+                    })
+                    .then(function (p) {
+                        modoCadastro();
+                        form.editandoId.value = p.id;
+                        form.tipoProfissional.value = p.tipoProfissional;
+                        // O tipo define a subclasse salva no banco, por isso não muda na edição.
+                        form.tipoProfissional.disabled = true;
+                        dicaTipo.hidden = false;
+                        atualizarAreaCirurgica();
+                        form.areaCirurgica.value = p.areaCirurgica || '';
+                        form.nome.value = p.nome;
+                        form.registroProfissional.value = p.registroProfissional;
+                        form.especialidade.value = p.especialidade;
+                        form.telefone.value = p.telefone;
+                        form.email.value = p.email;
+                        titulo.textContent = 'Editar profissional';
+                        salvar.textContent = 'Salvar alterações';
+                        cancelarEdicao.hidden = false;
+                        msg.textContent = 'Editando ' + p.nome + '.';
+                        painel.open = true;
+                        painel.scrollIntoView({behavior: 'smooth'});
+                    })
+                    .catch(function (erro) { painel.open = true; msg.textContent = erro.message; });
+            });
+        });
+    })();
+</script>
 </body>
 </html>

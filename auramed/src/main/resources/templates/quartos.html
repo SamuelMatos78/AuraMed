@@ -112,74 +112,105 @@
                 <div>
                     <p class="eyebrow">Estrutura hospitalar</p>
                     <h1 id="quartos-title">Quartos</h1>
-                    <p>Consulte a situação e a capacidade dos quartos do hospital.</p>
+                    <p>Cadastre quartos e acompanhe a situação, o tipo e a capacidade de cada um.</p>
                 </div>
                 <a class="today-badge" href="/home" th:href="@{/home}">Voltar ao dashboard</a>
             </section>
 
-            <!-- O controller poderá fornecer a coleção "quartos" sem alterar esta página. -->
             <section class="metrics-grid" aria-label="Resumo dos quartos">
                 <article class="metric-card metric-card--blue">
                     <div class="metric-card__content">
                         <span>Quartos cadastrados</span>
-                        <strong th:text="${quartos == null ? '—' : #lists.size(quartos)}">—</strong>
+                        <strong th:text="${#lists.size(quartos)}">0</strong>
                         <small>Total de quartos</small>
                     </div>
                 </article>
                 <article class="metric-card metric-card--green">
                     <div class="metric-card__content">
                         <span>Quartos disponíveis</span>
-                        <strong th:text="${quartos == null ? '—' : #lists.size(quartos.?[situacao.name() == 'DISPONIVEL'])}">—</strong>
+                        <strong th:text="${#lists.size(quartos.?[situacao.name() == 'DISPONIVEL'])}">0</strong>
                         <small>Com capacidade disponível</small>
                     </div>
                 </article>
                 <article class="metric-card metric-card--orange">
                     <div class="metric-card__content">
                         <span>Quartos ocupados</span>
-                        <strong th:text="${quartos == null ? '—' : #lists.size(quartos.?[situacao.name() == 'OCUPADO'])}">—</strong>
+                        <strong th:text="${#lists.size(quartos.?[situacao.name() == 'OCUPADO'])}">0</strong>
                         <small>Na capacidade máxima</small>
                     </div>
                 </article>
                 <article class="metric-card metric-card--violet">
                     <div class="metric-card__content">
-                        <span>Capacidade total</span>
-                        <strong th:text="${quartos == null ? '—' : (#lists.isEmpty(quartos) ? 0 : #aggregates.sum(quartos.![capacidadeMaxima]))}">—</strong>
-                        <small>Leitos, não vagas livres</small>
+                        <span>Leitos livres</span>
+                        <strong th:text="${leitosLivres}">0</strong>
+                        <small th:text="${'De ' + (#lists.isEmpty(quartos) ? 0 : #aggregates.sum(quartos.![capacidadeMaxima])) + ' leitos no total'}">Capacidade total</small>
                     </div>
                 </article>
             </section>
 
-            <section class="appointments-panel" aria-labelledby="lista-quartos-title">
+            <details class="cadastro-panel" id="cadastro">
+                <summary><strong id="titulo-cadastro">Novo quarto</strong><span aria-hidden="true">＋</span></summary>
+                <form class="cadastro-form" id="form-quarto">
+                    <input type="hidden" name="editandoId">
+                    <p id="mensagem-form" class="form-aviso" role="status" aria-live="polite">Preencha os dados para cadastrar um quarto.</p>
+                    <div class="campos-grid">
+                        <div class="campo">
+                            <label for="numero">Número</label>
+                            <input id="numero" name="numero" type="text" maxlength="20" placeholder="Ex.: 101" required>
+                        </div>
+                        <div class="campo">
+                            <label for="tipo">Tipo</label>
+                            <select id="tipo" name="tipo" required>
+                                <option value="ENFERMARIA" selected>Enfermaria</option>
+                                <option value="APARTAMENTO">Apartamento</option>
+                                <option value="UTI">UTI</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="andar">Andar</label>
+                            <input id="andar" name="andar" type="number" step="1" required>
+                        </div>
+                        <div class="campo">
+                            <label for="capacidadeMaxima">Capacidade (leitos)</label>
+                            <input id="capacidadeMaxima" name="capacidadeMaxima" type="number" min="1" step="1" required>
+                        </div>
+                    </div>
+                    <div class="form-footer">
+                        <span>Todos os campos são obrigatórios.</span>
+                        <div class="form-botoes">
+                            <button type="button" class="btn-secundario" id="cancelar-edicao" hidden>Cancelar edição</button>
+                            <button type="submit" id="salvar">Salvar quarto</button>
+                        </div>
+                    </div>
+                </form>
+            </details>
+
+            <section class="appointments-panel lista-quartos" aria-labelledby="lista-quartos-title">
                 <header class="panel-header">
                     <div>
                         <p class="eyebrow">Consulta</p>
                         <h2 id="lista-quartos-title">Quartos do hospital</h2>
                     </div>
-                    <span class="appointment-count" th:if="${quartos != null}" th:text="${#lists.size(quartos) + (#lists.size(quartos) == 1 ? ' quarto' : ' quartos')}">Lista de quartos</span>
+                    <span class="appointment-count" th:text="${#lists.size(quartos) + (#lists.size(quartos) == 1 ? ' quarto' : ' quartos')}">0 quartos</span>
                 </header>
 
-                <div class="welcome" th:if="${quartos == null}">
-                    <div>
-                        <h3>Integração pendente</h3>
-                        <p>A lista de quartos ainda não foi conectada a esta página. Os indicadores serão exibidos quando os dados estiverem disponíveis.</p>
-                    </div>
-                </div>
-
-                <div class="welcome" th:if="${quartos != null and #lists.isEmpty(quartos)}">
+                <div class="welcome" th:if="${#lists.isEmpty(quartos)}">
                     <div>
                         <h3>Nenhum quarto cadastrado</h3>
-                        <p>Não há quartos para exibir no momento.</p>
+                        <p>Use o formulário “Novo quarto” para cadastrar o primeiro.</p>
                     </div>
                 </div>
 
-                <div class="metrics-grid quartos-lista" th:if="${quartos != null and not #lists.isEmpty(quartos)}">
-                    <article class="metric-card quarto-card" th:each="quarto : ${quartos}" th:attr="aria-label=${'Quarto ' + quarto.numero}">
+                <div class="metrics-grid quartos-lista" th:unless="${#lists.isEmpty(quartos)}">
+                    <article class="metric-card quarto-card" th:each="quarto : ${quartos}" th:attr="aria-label=${'Quarto ' + quarto.numero}"
+                             th:with="livres=${vagas[quarto.id]}">
                         <div class="metric-card__content">
-                            <span>Quarto</span>
+                            <span th:text="${quarto.tipo.name() == 'UTI' ? 'UTI' : (quarto.tipo.name() == 'APARTAMENTO' ? 'Apartamento' : 'Enfermaria')}">Enfermaria</span>
                             <strong th:text="${quarto.numero}">Número</strong>
                             <small th:text="${'Andar: ' + quarto.andar}">Andar</small>
-                            <p th:text="${'Capacidade: ' + quarto.capacidadeMaxima + (quarto.capacidadeMaxima == 1 ? ' leito' : ' leitos')}">Capacidade</p>
+                            <p th:text="${'Capacidade: ' + quarto.capacidadeMaxima + (quarto.capacidadeMaxima == 1 ? ' leito' : ' leitos') + ' · ' + livres + (livres == 1 ? ' vaga livre' : ' vagas livres')}">Capacidade</p>
                             <span class="status-pill" th:classappend="${quarto.situacao.name() == 'OCUPADO' ? 'status-pill--waiting' : ''}" th:text="${quarto.situacao.name() == 'DISPONIVEL' ? 'Disponível' : 'Ocupado'}">Situação</span>
+                            <button type="button" class="btn-editar" th:attr="data-id=${quarto.id}">Editar</button>
                         </div>
                     </article>
                 </div>
@@ -187,5 +218,77 @@
         </main>
     </div>
 </div>
+<script>
+    (function () {
+        var form = document.getElementById('form-quarto');
+        var painel = document.getElementById('cadastro');
+        var titulo = document.getElementById('titulo-cadastro');
+        var msg = document.getElementById('mensagem-form');
+        var salvar = document.getElementById('salvar');
+        var cancelarEdicao = document.getElementById('cancelar-edicao');
+        var textoInicial = msg.textContent;
+
+        function erroDe(resp) {
+            return resp.json().then(function (j) { return j.erro; }).catch(function () { return null; })
+                .then(function (m) { return m || 'Não foi possível concluir a operação.'; });
+        }
+
+        function modoCadastro() {
+            form.reset();
+            form.editandoId.value = '';
+            titulo.textContent = 'Novo quarto';
+            salvar.textContent = 'Salvar quarto';
+            cancelarEdicao.hidden = true;
+            msg.textContent = textoInicial;
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var id = form.editandoId.value;
+            var corpo = {
+                numero: form.numero.value.trim(),
+                andar: Number(form.andar.value),
+                capacidadeMaxima: Number(form.capacidadeMaxima.value),
+                tipo: form.tipo.value
+            };
+            salvar.disabled = true;
+            fetch(id ? '/quartos/' + id : '/quartos', {
+                method: id ? 'PUT' : 'POST',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                body: JSON.stringify(corpo)
+            }).then(function (resp) {
+                if (resp.ok) { window.location.reload(); return; }
+                return erroDe(resp).then(function (m) { msg.textContent = m; salvar.disabled = false; });
+            }).catch(function () { msg.textContent = 'Falha de conexão com o servidor.'; salvar.disabled = false; });
+        });
+
+        cancelarEdicao.addEventListener('click', modoCadastro);
+
+        document.querySelectorAll('.btn-editar').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                fetch('/quartos/' + btn.dataset.id, {headers: {'Accept': 'application/json'}})
+                    .then(function (resp) {
+                        if (!resp.ok) return erroDe(resp).then(function (m) { throw new Error(m); });
+                        return resp.json();
+                    })
+                    .then(function (q) {
+                        modoCadastro();
+                        form.editandoId.value = q.id;
+                        form.numero.value = q.numero;
+                        form.andar.value = q.andar;
+                        form.capacidadeMaxima.value = q.capacidadeMaxima;
+                        form.tipo.value = q.tipo;
+                        titulo.textContent = 'Editar quarto ' + q.numero;
+                        salvar.textContent = 'Salvar alterações';
+                        cancelarEdicao.hidden = false;
+                        msg.textContent = 'A capacidade não pode ficar abaixo do número de pacientes internados no quarto.';
+                        painel.open = true;
+                        painel.scrollIntoView({behavior: 'smooth'});
+                    })
+                    .catch(function (erro) { painel.open = true; msg.textContent = erro.message; });
+            });
+        });
+    })();
+</script>
 </body>
 </html>
