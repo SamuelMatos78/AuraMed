@@ -1,6 +1,6 @@
 # Documentos do AuraMed
 
-Grupo: Samuel Oliveira Matos, Christiano Gonçalves, Nicolas Kiffer e Larissa Finelli.
+Grupo: Christiano Gonçalves, Guilherme Starling, Larissa Fineli, Nicolas Kiffer e Samuel.
 
 Os `.md` são para ler direto no GitHub. PDF, SVG e DOCX para entrega ficam na pasta [`entrega`](entrega/).
 

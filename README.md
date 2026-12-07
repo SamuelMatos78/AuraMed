@@ -4,6 +4,14 @@ Sistema web para cuidar de **pacientes, consultas e internações** de um hospit
 
 Trabalho da disciplina de Programação Modular, na PUC Minas.
 
+## Integrantes
+
+- Christiano Gonçalves
+- Guilherme Starling
+- Larissa Fineli
+- Nicolas Kiffer
+- Samuel
+
 ## O que ele faz
 
 - Cadastra pacientes e profissionais da saúde.
