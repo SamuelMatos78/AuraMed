@@ -19,6 +19,20 @@ Trabalho da disciplina de Programação Modular, na PUC Minas.
 - Interna pacientes só se o quarto tiver vaga, e registra a alta.
 - Mostra o histórico de cada paciente.
 
+## Telas do sistema
+
+| Dashboard (Indicadores) | Atendimentos (4 modalidades) |
+|---|---|
+| ![Dashboard](docs/telas/dashboard.png) | ![Atendimentos](docs/telas/atendimentos.png) |
+
+| Internações e Leitos | Profissionais (Clínico, Especialista, Cirurgião) |
+|---|---|
+| ![Internações](docs/telas/internacoes.png) | ![Profissionais](docs/telas/profissionais.png) |
+
+| Quartos e Vagas | Pacientes |
+|---|---|
+| ![Quartos](docs/telas/quartos.png) | ![Pacientes](docs/telas/pacientes.png) |
+
 ## Feito com
 
 Java, Spring Boot, Thymeleaf, HTML, CSS, JavaScript, Maven, H2 e PostgreSQL.
